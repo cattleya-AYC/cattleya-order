@@ -2,7 +2,7 @@
 // ※ 計算ルールは timecard-payroll の index.html と同じ内容です。
 //   時給・丸め方・交通費などを変えた時は、このファイルと timecard-payroll の両方を直してください。
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, query, where, getDocs, doc, getDoc }
+import { getFirestore, collection, query, where, getDocs, doc, getDoc, terminate }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const FIREBASE_CONFIG = {
@@ -269,4 +269,10 @@ export async function getPayrollMonth(year, month){
 // 給与の行だけ（月次メール・人件費PDF用）。支給額0円のスタッフは含めない
 export async function getPayrollRows(year, month){
   return (await getPayrollMonth(year, month)).rows;
+}
+
+// 印刷の前に Firebase の通信を切る（つながったままだと iPhone が「読み込み中」と判断して印刷画面を出さない）
+// ※ 切ったあとは、画面を読み直すまで給与データは読めない（Analytics の印刷画面は「戻る」で読み直すのでOK）
+export async function payrollDisconnect(){
+  try { await terminate(fbDb); } catch(e){ console.warn(e); }
 }

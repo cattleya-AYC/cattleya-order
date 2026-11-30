@@ -1402,6 +1402,8 @@ async function printPayrollMonth() {
         <div><div class="l">所得税（預り金）</div><div class="v">${y(t('incomeTax'))}</div></div></div>
       <p class="note">※ タイムカードの打刻（修正後）から計算。出勤は、シフトがある日（2026/10/1〜）はシフト開始より前ならシフト開始から・遅刻は打刻の時刻（1分単位）から。シフトがない日は30分単位で切り上げ（ふだん9:00、2026/10/13〜月曜の店長・火〜金のチーフは8:30より前はその時刻から）。退勤は20時までは30分・20時以降は15分単位で切り捨て、休憩を差し引いています。<br>※ 個人別の給与明細と同じ計算です。支給額0円のスタッフは載せていません。</p>
     </body></html>`;
+    // Firebaseの通信がつながったままだとiPhoneが印刷画面を出さないので、切ってから表を出す
+    if (window.payrollDisconnect) await window.payrollDisconnect();
     openPrint(html, `${year}-${String(parseInt(month)).padStart(2, '0')}_カトレア_人件費`);
   } catch (e) {
     alert('作成に失敗しました：' + (e.message || e));
@@ -1474,6 +1476,8 @@ async function printAttendanceMonth() {
       .rule{font-size:8.5px;line-height:1.5;margin-top:6px;color:#333}
       @media print{ html{ -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
     </style></head><body>${sheets}</body></html>`;
+    // Firebaseの通信がつながったままだとiPhoneが印刷画面を出さないので、切ってから表を出す
+    if (window.payrollDisconnect) await window.payrollDisconnect();
     openPrint(html, `${year}-${String(parseInt(month)).padStart(2, '0')}_カトレア_出勤簿`);
   } catch (e) {
     alert('作成に失敗しました：' + (e.message || e));
@@ -2141,9 +2145,10 @@ loadAll();
 </script>
 <script type="module">
 // 給与（人件費）の計算は月次アプリと共通（payroll-calc.js）
-import { getPayrollRows, getPayrollMonth } from './payroll-calc.js';
+import { getPayrollRows, getPayrollMonth, payrollDisconnect } from './payroll-calc.js';
 window.getPayrollRows = getPayrollRows;
 window.getPayrollMonth = getPayrollMonth;
+window.payrollDisconnect = payrollDisconnect;
 </script>
 </body>
 </html>
