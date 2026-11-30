@@ -1296,38 +1296,38 @@ function visitListHtml(title, sales, items, tobacco) {
 // 印刷・PDF用の画面：同じ画面に表示し、上に「印刷・PDF保存」「戻る」ボタンを出す
 // （ホーム画面のアプリから開いても戻れるように、新しいウインドウは使わない）
 function openPrint(html, fileName) {
-  const bar = `<div class="pbar" style="position:sticky;top:0;z-index:9999;display:flex;gap:8px;padding:10px;padding-top:max(10px, env(safe-area-inset-top));background:#222;">
-      <button onclick="location.reload()" style="flex:1;padding:12px;font-size:16px;font-weight:700;border:none;border-radius:8px;background:#555;color:#fff;">← 戻る</button>
-      <button id="pbtn" onclick="safePrint()" style="flex:2;padding:12px;font-size:16px;font-weight:700;border:none;border-radius:8px;background:#c9952a;color:#000;">🖨 印刷・PDF保存</button>
-    </div>
-    <script>
-      // 連打防止：押したらすぐ印刷画面を開き（iPhoneは「押した瞬間」に開かないと印刷画面が出ない）、
-      // 数秒だけボタンを押せなくする。画面はロックしない（戻るはいつでも押せる）
-      var _pBusy = false, _pTimer = null;
-      function _pDone(){
-        _pBusy = false;
-        if (_pTimer) { clearTimeout(_pTimer); _pTimer = null; }
-        var w = document.getElementById('pwait'); if (w) w.style.display = 'none';
-        var b = document.getElementById('pbtn'); if (b) { b.disabled = false; b.style.opacity = '1'; }
-      }
-      function safePrint(){
-        if (_pBusy) return;
-        _pBusy = true;
-        var b = document.getElementById('pbtn'); if (b) { b.disabled = true; b.style.opacity = '.5'; }
-        _pTimer = setTimeout(_pDone, 4000); // 4秒たったら必ず押せる状態に戻す
-        try { window.print(); } catch (e) {}
-      }
-      window.addEventListener('afterprint', function(){ setTimeout(_pDone, 300); });
-    <\/script>`;
-  const css = '<style>@media print{.pbar,#pwait{display:none !important}}</style><meta name="viewport" content="width=device-width, initial-scale=1.0">';
+  // 2026/11/30 iPhoneで document.write した画面だと印刷ボタンが効かなくなったため、
+  // 画面の中身を差し替える方式に変更（印刷ボタンは「押した瞬間」に印刷画面を開く）
+  const bar = `<div class="pbar" style="position:sticky;top:0;z-index:9999;padding:10px;padding-top:max(10px, env(safe-area-inset-top));background:#222;">
+      <div style="display:flex;gap:8px;">
+        <button onclick="location.reload()" style="flex:1;padding:12px;font-size:16px;font-weight:700;border:none;border-radius:8px;background:#555;color:#fff;">← 戻る</button>
+        <button id="pbtn" onclick="safePrint()" style="flex:2;padding:12px;font-size:16px;font-weight:700;border:none;border-radius:8px;background:#c9952a;color:#000;">🖨 印刷・PDF保存</button>
+      </div>
+      <div style="color:#ddd;font-size:12px;margin-top:6px;text-align:center;line-height:1.5;">印刷画面が出ないときは、Safariの「…」→ 共有 → オプションで「PDF」／プリント</div>
+    </div>`;
+  const css = '<style>@media print{.pbar{display:none !important}}</style>';
   let doc = html.replace(/<title>[^<]*<\/title>/, '');
-  doc = doc.replace('</head>', (fileName ? `<title>${esc(fileName)}</title>` : '') + css + '</head>');
+  doc = doc.replace('</head>', css + '</head>');
   doc = doc.replace(/<body([^>]*)>/, (m) => m + bar);
-  document.open();
-  document.write(doc);
-  document.close();
+  const parsed = new DOMParser().parseFromString(doc, 'text/html');
+  const newRoot = document.importNode(parsed.documentElement, true);
+  document.replaceChild(newRoot, document.documentElement);
+  if (!document.querySelector('meta[name="viewport"]')) {
+    const mv = document.createElement('meta'); mv.name = 'viewport'; mv.content = 'width=device-width, initial-scale=1.0';
+    document.head.appendChild(mv);
+  }
   if (fileName) document.title = fileName; // PDF保存したときのファイル名になる
-  setTimeout(() => { try { window.print(); } catch (e) {} }, 500); // 開いたとき1回だけ自動で印刷画面（出なければ黄色のボタンを押す）
+  window.scrollTo(0, 0);
+}
+
+// 印刷ボタン：押したらすぐ印刷画面を開く。連打防止で4秒だけ押せなくする
+var _pBusy = false;
+function safePrint() {
+  if (_pBusy) return;
+  _pBusy = true;
+  const b = document.getElementById('pbtn'); if (b) { b.disabled = true; b.style.opacity = '.5'; }
+  setTimeout(() => { _pBusy = false; const b2 = document.getElementById('pbtn'); if (b2) { b2.disabled = false; b2.style.opacity = '1'; } }, 4000);
+  try { window.print(); } catch (e) {}
 }
 
 function printVisit() {
