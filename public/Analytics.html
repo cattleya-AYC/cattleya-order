@@ -1300,25 +1300,22 @@ function openPrint(html, fileName) {
       <button onclick="location.reload()" style="flex:1;padding:12px;font-size:16px;font-weight:700;border:none;border-radius:8px;background:#555;color:#fff;">← 戻る</button>
       <button id="pbtn" onclick="safePrint()" style="flex:2;padding:12px;font-size:16px;font-weight:700;border:none;border-radius:8px;background:#c9952a;color:#000;">🖨 印刷・PDF保存</button>
     </div>
-    <div id="pwait" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(255,255,255,.94);flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:sans-serif;">
-      <div style="font-size:34px;font-weight:900;color:#14365e;">⏳ 印刷準備中…</div>
-      <div style="font-size:18px;font-weight:700;color:#333;margin-top:14px;line-height:1.6;">ボタンは押さずに<br>そのまま待ってください</div>
-    </div>
     <script>
-      // 連打防止：1回押したら「印刷準備中」を大きく出して、印刷画面が閉じるまで押せないようにする
-      var _pBusy = false;
+      // 連打防止：押したらすぐ印刷画面を開き（iPhoneは「押した瞬間」に開かないと印刷画面が出ない）、
+      // 数秒だけボタンを押せなくする。画面はロックしない（戻るはいつでも押せる）
+      var _pBusy = false, _pTimer = null;
       function _pDone(){
         _pBusy = false;
+        if (_pTimer) { clearTimeout(_pTimer); _pTimer = null; }
         var w = document.getElementById('pwait'); if (w) w.style.display = 'none';
         var b = document.getElementById('pbtn'); if (b) { b.disabled = false; b.style.opacity = '1'; }
       }
       function safePrint(){
         if (_pBusy) return;
         _pBusy = true;
-        var w = document.getElementById('pwait'); if (w) w.style.display = 'flex';
         var b = document.getElementById('pbtn'); if (b) { b.disabled = true; b.style.opacity = '.5'; }
-        setTimeout(function(){ try { window.print(); } catch (e) {} }, 300);
-        setTimeout(_pDone, 20000); // 念のため：20秒たったら必ず押せる状態に戻す
+        _pTimer = setTimeout(_pDone, 4000); // 4秒たったら必ず押せる状態に戻す
+        try { window.print(); } catch (e) {}
       }
       window.addEventListener('afterprint', function(){ setTimeout(_pDone, 300); });
     <\/script>`;
@@ -1330,7 +1327,7 @@ function openPrint(html, fileName) {
   document.write(doc);
   document.close();
   if (fileName) document.title = fileName; // PDF保存したときのファイル名になる
-  setTimeout(() => { try { if (window.safePrint) window.safePrint(); else window.print(); } catch (e) {} }, 500);
+  setTimeout(() => { try { window.print(); } catch (e) {} }, 500); // 開いたとき1回だけ自動で印刷画面（出なければ黄色のボタンを押す）
 }
 
 function printVisit() {
