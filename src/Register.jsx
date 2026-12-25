@@ -94,8 +94,8 @@ function getNextReceiptNo() {
 // =========================================================
 // PassPRNT 用レシートHTML生成（mPOP 約48mm印字 / mm基準）
 // =========================================================
-const RECEIPT_LOGO = "https://raw.githubusercontent.com/cattleya-AYC/cattleya-order/main/receipt.PNG?v=2";
-const COUPON_IMG = "https://raw.githubusercontent.com/cattleya-AYC/cattleya-order/main/coupon1.jpg";
+const RECEIPT_LOGO = "https://cattleya-order.vercel.app/rc_logo.png";
+const COUPON_IMG = "https://cattleya-order.vercel.app/rc_coupon.png";
 
 function buildInvoiceHTML(info) {
   const isTakeout = info.takeout || false;
