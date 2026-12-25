@@ -122,7 +122,7 @@ function buildInvoiceHTML(info) {
   .inkan{ text-align:right; font-size:24px; margin:6px 30px 12px; }
   </style></head><body>
     <div class="no">伝票番号 No.${receiptNo}</div>
-    <img class="logo" src="https://raw.githubusercontent.com/cattleya-AYC/cattleya-order/main/invoice%20TOP.PNG"/>
+        <img class="logo" src="https://cattleya-order.vercel.app/rc_invoice_top.png"/>
     <div class="atena"><div class="aspace"></div><div class="asama">様</div></div>
     <div class="kingaku"><div class="klabel">金額</div><div class="kval">&#165;${info.amount.toLocaleString()}</div></div>
     <div class="ryos">但し　　　　　　　　　　　　<br>として上記正に領収いたしました</div>
@@ -134,13 +134,13 @@ function buildInvoiceHTML(info) {
     <br/><br/>
   </body></html>`;
 }
-const RECEIPT_ADDR = "https://raw.githubusercontent.com/cattleya-AYC/cattleya-order/main/invoice%20under.PNG";
+const RECEIPT_ADDR = "https://cattleya-order.vercel.app/rc_invoice_under.png";
 
 // =========================================================
 // 物販（株式会社ライジンブリスの販売）用レシート・領収書
 // インボイス未登録のため登録番号・消費税額は印字しない／住所・電話番号も出さない
 // =========================================================
-const RAIJIN_LOGO = "https://raw.githubusercontent.com/cattleya-AYC/cattleya-order/main/raijinbliss_logo.png";
+const RAIJIN_LOGO = "https://cattleya-order.vercel.app/rc_raijin.png";
 
 function buildRaijinReceiptHTML(info) {
   const isInvoice = info.receipt === "領収書";
