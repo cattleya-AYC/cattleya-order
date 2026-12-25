@@ -2116,7 +2116,10 @@ const initCount = Math.min(diffCount, minCount); // 両方の小さい方（安�
               style={{ padding: 0, background: "transparent", border: "none", cursor: "pointer" }}>
               <img src="/btn_shift.png" alt="シフト印刷" style={{ width: "100%", height: "auto", display: "block" }} />
             </button>
-
+            <button onClick={() => window.open("https://cattleya-order.vercel.app/test-print.html", "_blank")}
+              style={{ padding: "16px 4px", background: "#2a1f10", border: "1px solid #6a4d15", borderRadius: 10, color: "#e6b84a", fontSize: 16, fontWeight: 700, cursor: "pointer" }}>
+              🖨 テスト印刷
+            </button>
             <button onClick={() => { setShowPinModal(true); setPinInput(""); setPinError(false); }}
 
               style={{ padding: "16px 4px", background: "#10182a", border: "1px solid #2a3a6a", borderRadius: 10, color: "#5a8aca", fontSize: 16, fontWeight: 700, cursor: "pointer" }}>
